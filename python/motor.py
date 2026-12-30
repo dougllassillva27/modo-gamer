@@ -64,6 +64,15 @@ PROTEGIDOS_EXES = KEEP_LIST_EXES | {
     "lsaiso.exe", "ngciso.exe",
     # contrapartidas em exe de servicos que ja estao na lista dura
     "mpdefendercoreservice.exe", "msmpeng.exe",
+    # sessao de entrada e overlay: fechar quebra ponteiro/teclado/sessao
+    # grafica (medido em 30/12/2026: ponteiro sumiu com o overlay Intel fora)
+    "taskmgr.exe", "quicklook.exe", "wscript.exe", "cscript.exe",
+    "igfxem.exe", "igfxcuiservice.exe", "igfxtray.exe", "igfxpersist.exe",
+    "intelgraphicssoftware.service.exe", "ashotplugctrl.exe",
+    "asmonitorcontrol.exe",
+    "dllhost.exe", "rundll32.exe", "consent.exe", "credentialuibroker.exe",
+    "logonui.exe", "fontdrvhost.exe", "audiodg.exe", "spoolss.exe",
+    "searchindexer.exe", "searchprotocolhost.exe", "searchfilterhost.exe",
     # cluster WSL/Hyper-V: fora da lista de programas tambem (parar derruba
     # o Default Switch e pode pendurar o entrar; medido em 30/12/2026)
     "vmcompute.exe", "vmms.exe", "vmsp.exe", "vmwp.exe", "vmspvss.exe",
