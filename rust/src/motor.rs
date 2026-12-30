@@ -45,6 +45,11 @@ pub const PROTEGIDOS_EXTRA: &[&str] = &[
     "systemsettings.exe", "sppsvc.exe", "trustedinstaller.exe",
     "vssvc.exe", "mpcmdrun.exe", "nissrv.exe", "securityhealthservice.exe",
     "securityhealthsystray.exe", "msascuil.exe",
+    // Credential Guard / processos isolados criticos: terminar qualquer um
+    // destes derruba o Windows com BSOD 0xEF (medido em 30/12/2026)
+    "lsaiso.exe", "ngciso.exe",
+    // contrapartidas em exe de servicos que ja estao na lista dura
+    "mpdefendercoreservice.exe", "msmpeng.exe",
     // cluster WSL/Hyper-V: fora da lista de programas tambem (parar derruba
     // o Default Switch e pode pendurar o entrar; medido em 30/12/2026)
     "vmcompute.exe", "vmms.exe", "vmsp.exe", "vmwp.exe", "vmspvss.exe",
