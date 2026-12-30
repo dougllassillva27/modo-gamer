@@ -1,0 +1,17 @@
+# Build e caches
+rust/target/
+**/__pycache__/
+*.pyc
+
+# Runtime local (nunca viaja: estado, perfil de runtime, logs e resultados)
+%LOCALAPPDATA%/ModoGamer/
+ModoGamer/
+
+# Prototipos e schemas gerados pelo Tauri (nao sao fonte)
+rust/src-tauri/
+rust/gen/
+
+# Atalhos e arquivos do sistema
+*.lnk
+Thumbs.db
+.DS_Store

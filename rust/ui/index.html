@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Modo Gamer</title>
+<style>
+  /* tokens do hedesign (PycodeBR), tema escuro */
+  :root {
+    --he-bg: #131316;
+    --he-bg-sunken: #0d0d10;
+    --he-surface: #1d1d22;
+    --he-soft: #18181c;
+    --he-raise: #26262d;
+    --he-ink: #f2f0eb;
+    --he-ink-2: #d9d6cf;
+    --he-muted: #aaa69e;
+    --he-faint: #96928a;
+    --he-line: rgba(255,255,255,.10);
+    --he-line-strong: rgba(255,255,255,.28);
+    --he-hover: rgba(255,255,255,.08);
+    --he-green: #3fc463;
+    --he-green-fg: #7bdc94;
+    --he-green-bg: #243e2f;
+    --he-orange: #ff8a3d;
+    --he-orange-fg: #ffb07a;
+    --he-orange-bg: #4a3327;
+    --he-red: #ff8a80;
+    --he-red-bg: #3d2222;
+    --he-blue: #5aa9ee;
+    --he-violet: #a67be6;
+    --he-pink: #ec63b8;
+    --he-teal: #35c2bb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--he-bg);
+    color: var(--he-ink);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  /* trilho de seis tons (assinatura do sistema) */
+  .trilho {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    height: 3px;
+    flex: none;
+  }
+  .trilho i:nth-child(1) { background: var(--he-blue); }
+  .trilho i:nth-child(2) { background: var(--he-violet); }
+  .trilho i:nth-child(3) { background: var(--he-pink); }
+  .trilho i:nth-child(4) { background: var(--he-orange); }
+  .trilho i:nth-child(5) { background: var(--he-teal); }
+  .trilho i:nth-child(6) { background: var(--he-green); }
+
+  header { padding: 18px 20px 4px; flex: none; }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: .2px; }
+  .meta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-top: 6px; font-size: 12px;
+  }
+  .selo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+  .ponto { width: 10px; height: 10px; border-radius: 50%; background: var(--he-green); }
+  .selo.atencao .ponto { background: var(--he-orange); }
+  .selo.atencao { color: var(--he-orange-fg); }
+  .selo.erro .ponto { background: var(--he-red); }
+  .selo.erro { color: var(--he-red); }
+  .selo.ok { color: var(--he-green-fg); }
+  .ram { color: var(--he-faint); font-size: 11px; }
+  .desde { color: var(--he-faint); font-size: 11px; margin-top: 2px; }
+
+  main { padding: 10px 20px 0; flex: none; }
+  .cartao {
+    background: var(--he-surface);
+    border: 1px solid var(--he-line);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .principal {
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--he-ink);
+    color: var(--he-bg);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .principal:hover { background: #fff; }
+  .principal:disabled { background: var(--he-raise); color: var(--he-faint); cursor: wait; }
+  .cartao p { color: var(--he-muted); font-size: 13px; line-height: 1.45; margin-top: 10px; }
+  .cartao p.falha { color: var(--he-orange-fg); }
+  .cartao p.falha small { color: var(--he-faint); display: block; font-size: 11px; margin-top: 2px; }
+  .cartao .parados-titulo { color: var(--he-ink); font-weight: 700; margin-top: 10px; }
+  .cartao .parado { color: var(--he-muted); font-size: 13px; margin-top: 2px; }
+
+  .pers-toggle {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%;
+    background: none; border: 0; color: var(--he-muted);
+    font-size: 14px; padding: 12px 20px 8px; cursor: pointer; text-align: left;
+  }
+  .pers-toggle:hover { color: var(--he-ink); }
+
+  #area-pers { display: none; flex: 1; min-height: 0; flex-direction: column; padding: 0 20px; }
+  #area-pers.aberta { display: flex; }
+  /* com o Personalizar aberto, a pagina inteira rola (nao so a lista) */
+  body.pers-aberto { overflow-y: auto; }
+  body.pers-aberto #area-pers { flex: none; }
+  body.pers-aberto .lista { flex: none; overflow: visible; }
+  .pers-titulo { font-size: 17px; font-weight: 700; }
+  .pers-sub { color: var(--he-faint); font-size: 13px; margin: 4px 0 10px; }
+  .busca {
+    width: 100%; height: 40px;
+    background: var(--he-surface);
+    border: 1px solid var(--he-line-strong);
+    border-radius: 8px;
+    color: var(--he-ink);
+    padding: 0 12px;
+    font-size: 14px;
+    outline: none;
+    flex: none;
+  }
+  .busca:focus { border-color: var(--he-blue); }
+  .contador { color: var(--he-faint); font-size: 12px; margin: 8px 0 6px; flex: none; }
+
+  .forcar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--he-soft);
+    border: 1px solid var(--he-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    flex: none;
+  }
+  .forcar:hover { background: var(--he-raise); }
+  .forcar .txt { flex: 1; }
+  .forcar .txt b { display: block; font-size: 13px; font-weight: 700; }
+  .forcar .txt span { color: var(--he-muted); font-size: 12px; line-height: 1.4; display: block; margin-top: 2px; }
+  .forcar.ligado { border-color: var(--he-orange); background: var(--he-orange-bg); }
+
+  .lista {
+    flex: 1; min-height: 320px;
+    overflow-y: auto;
+    background: var(--he-soft);
+    border: 1px solid var(--he-line);
+    border-radius: 12px;
+    padding: 8px 0;
+  }
+  .cabeca {
+    padding: 12px 16px 6px;
+    font-size: 13px; font-weight: 700; color: var(--he-ink);
+    text-transform: uppercase; letter-spacing: .6px;
+  }
+  .linha {
+    display: flex; align-items: center; gap: 14px;
+    min-height: 54px;
+    padding: 8px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .linha:hover { background: var(--he-hover); }
+  .linha .rotulo { flex: 1; min-width: 0; }
+  .linha .rotulo b { display: block; font-size: 15px; font-weight: 600; color: var(--he-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .linha .rotulo span { display: block; font-size: 12px; color: var(--he-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .linha .chk {
+    flex: none; width: 42px; height: 24px; border-radius: 999px;
+    background: var(--he-raise); border: 1px solid var(--he-line-strong);
+    position: relative; transition: background .15s;
+  }
+  .linha .chk::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--he-muted); transition: left .15s, background .15s;
+  }
+  .linha.marcada .chk { background: var(--he-green-bg); border-color: var(--he-green); }
+  .linha.marcada .chk::after { left: 21px; background: var(--he-ink); }
+  /* interruptor do cartao "Forcar fechamento" (fora de .linha) */
+  .forcar .chk {
+    flex: none; width: 42px; height: 24px; border-radius: 999px;
+    background: var(--he-raise); border: 1px solid var(--he-line-strong);
+    position: relative; transition: background .15s;
+  }
+  .forcar .chk::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--he-muted); transition: left .15s, background .15s;
+  }
+  .forcar.ligado .chk { background: var(--he-orange-bg); border-color: var(--he-orange); }
+  .forcar.ligado .chk::after { left: 21px; background: var(--he-ink); }
+  .linha.vencida .rotulo b { color: var(--he-orange-fg); }
+  .linha.vazio { cursor: default; color: var(--he-faint); font-size: 13px; }
+  .linha.vazio:hover { background: none; }
+
+  footer { padding: 10px 20px 14px; flex: none; }
+  .salvar {
+    width: 100%; height: 44px;
+    background: var(--he-raise);
+    border: 1px solid var(--he-line-strong);
+    border-radius: 10px;
+    color: var(--he-ink);
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+  }
+  .salvar:hover { background: #2e2e36; }
+  .aviso { color: var(--he-faint); font-size: 11px; margin-top: 8px; min-height: 14px; }
+
+  ::-webkit-scrollbar { width: 1px; height: 1px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--he-bg); border-radius: 1px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.3); }
+</style>
+</head>
+<body>
+  <div class="trilho"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <header>
+    <h1>Modo gamer</h1>
+    <div class="meta">
+      <span class="selo ok" id="selo"><span class="ponto"></span><span id="selo-txt">Normal</span></span>
+      <span class="ram" id="ram">RAM livre: ...</span>
+    </div>
+    <div class="desde" id="desde"></div>
+  </header>
+
+  <main>
+    <div class="cartao">
+      <button class="principal" id="btn-principal">Entrar no modo gamer</button>
+      <div id="cartao-corpo"></div>
+    </div>
+  </main>
+
+  <button class="pers-toggle" id="pers-toggle" type="button">
+    <span id="pers-toggle-txt">Personalizar servicos e programas</span>
+    <span id="pers-seta">▸</span>
+  </button>
+
+  <section id="area-pers">
+    <div class="pers-titulo">O que vai parar e fechar ao entrar</div>
+    <div class="pers-sub">Servicos e programas marcados. Role para ver tudo.</div>
+    <input class="busca" id="busca" type="text" placeholder="Buscar programa..." autocomplete="off" spellcheck="false" />
+    <div class="contador" id="contador">Buscando programas abertos...</div>
+
+    <div class="forcar" id="forcar" role="switch" aria-checked="false" tabindex="0">
+      <div class="chk" aria-hidden="true"></div>
+      <div class="txt">
+        <b>Forcar fechamento</b>
+        <span>Fecha a forca programas que nao fecham de boas, sem perguntar um por um.</span>
+      </div>
+    </div>
+
+    <div class="lista" id="lista"></div>
+  </section>
+
+  <footer id="rodape" style="display:none">
+    <button class="salvar" id="btn-salvar" type="button">Salvar personalizacao</button>
+    <div class="aviso" id="aviso"></div>
+  </footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const invocar = (cmd, args) =>
+    (window.__TAURI__ && window.__TAURI__.core
+      ? window.__TAURI__.core.invoke(cmd, args || {})
+      : Promise.reject(new Error("ponte Tauri indisponivel")));
+
+  const estado = {
+    modo: "normal",          // normal | gamer | restauracao
+    falhas: 0,
+    ocupado: false,
+    persAberto: false,
+    forcar: false,
+    servicos: [],            // {nome, amigavel, grupo, marcado, vencido}
+    programas: [],           // universo descoberto {exe, amigavel, caminho, janela, titulo}
+    marcadosSvc: new Set(),
+    marcadosProg: new Set(),
+    busca: "",
+  };
+
+  function renderSelo() {
+    const selo = $("selo"), txt = $("selo-txt");
+    selo.className = "selo";
+    if (estado.modo === "normal") {
+      txt.textContent = "Normal"; selo.classList.add("ok");
+    } else if (estado.modo === "restauracao") {
+      txt.textContent = "Sessao interrompida"; selo.classList.add("atencao");
+    } else if (estado.falhas > 0) {
+      txt.textContent = "Ativo com " + estado.falhas + " falha(s)"; selo.classList.add("erro");
+    } else {
+      txt.textContent = "Ativo"; selo.classList.add("ok");
+    }
+  }
+
+  function renderCartao(corpo) {
+    const div = $("cartao-corpo");
+    div.innerHTML = "";
+    (corpo || []).forEach((linha) => {
+      const p = document.createElement("p");
+      if (linha.classe) p.className = linha.classe;
+      p.textContent = linha.texto;
+      if (linha.tecnico) {
+        const s = document.createElement("small");
+        s.textContent = linha.tecnico;
+        p.appendChild(s);
+      }
+      div.appendChild(p);
+    });
+    const btn = $("btn-principal");
+    btn.disabled = estado.ocupado;
+    btn.textContent = estado.ocupado ? "Trabalhando..."
+      : estado.modo === "normal" ? "Entrar no modo gamer"
+      : estado.modo === "gamer" ? "Sair do modo gamer" : "Religar tudo";
+  }
+
+  function linhasCartao(dados) {
+    if (estado.modo === "restauracao") {
+      const l = [{ texto: "A ultima sessao parou no meio. Religar o que estava parado?" }];
+      if (dados.orfaOrigem === "backup") l.push({ texto: "O arquivo principal estava corrompido. Usei a copia de seguranca." });
+      l.push({ texto: "Apos reiniciar, servicos automaticos ja voltaram sozinhos. So o que continuar parado sera religado." });
+      return l;
+    }
+    if (estado.modo === "gamer") {
+      const l = [];
+      const parados = dados.parados || [];
+      if (parados.length) {
+        const t = document.createElement("p");
+        t.className = "parados-titulo"; t.textContent = "Parados agora:";
+        t.style.color = "var(--he-ink)";
+        $("cartao-corpo").appendChild(t);
+        parados.slice(0, 12).forEach((x) => {
+          const p = document.createElement("p");
+          p.className = "parado"; p.textContent = "  " + x;
+          $("cartao-corpo").appendChild(p);
+        });
+        if (parados.length > 12) {
+          const p = document.createElement("p");
+          p.className = "parado"; p.textContent = "  ... e mais " + (parados.length - 12);
+          $("cartao-corpo").appendChild(p);
+        }
+      } else {
+        l.push({ texto: "Nada parado nesta sessao." });
+      }
+      (dados.falhasDetalhe || []).slice(0, 4).forEach((f) => {
+        l.push({ texto: f.titulo + " " + f.acao, classe: "falha", tecnico: (f.tecnico || "") });
+      });
+      return l;
+    }
+    const r = dados.resumo || { servicos: 0, programas: 0 };
+    const l = [{ texto: "Para " + r.servicos + " servico(s) e fecha " + r.programas + " programa(s) marcados." }];
+    if (!r.programas) l.push({ texto: "Nenhum programa sera fechado." });
+    l.push({ texto: "O Windows pode pedir permissao. Sem ela, nada e parado." });
+    return l;
+  }
+
+  async function atualizarTela() {
+    try {
+      const dados = await invocar("estado_inicial");
+      estado.modo = dados.modo;
+      estado.falhas = (dados.falhasDetalhe || []).length;
+      estado.servicos = dados.servicos || [];
+      estado.marcadosSvc = new Set((dados.servicos || []).filter((s) => s.marcado).map((s) => s.nome));
+      estado.marcadosProg = new Set(dados.selecao || []);
+      $("ram").textContent = dados.ramTexto || "";
+      $("desde").textContent = dados.criadoEm ? "Desde " + dados.criadoEm : "";
+      $("aviso").textContent = dados.aviso || "";
+      renderSelo();
+      renderCartao(linhasCartao(dados));
+      if (estado.persAberto) renderLista();
+    } catch (e) {
+      $("aviso").textContent = "Erro ao carregar: " + e;
+    }
+  }
+
+  function programasVisiveis() {
+    const busca = estado.busca.trim().toLowerCase();
+    const grupos = [
+      ["Com janela", estado.programas.filter((p) => p.janela)],
+      ["Sem janela (bandeja)", estado.programas.filter((p) => !p.janela && p.caminho)],
+      ["Salvos, nao abertos agora", estado.programas.filter((p) => !p.caminho)],
+    ];
+    const saida = [];
+    for (const [rotulo, grupo] of grupos) {
+      const vis = grupo.filter((p) => !busca
+        || (p.amigavel || "").toLowerCase().includes(busca)
+        || (p.exe || "").toLowerCase().includes(busca));
+      if (vis.length) {
+        saida.push({ cabeca: true, rotulo });
+        vis.forEach((p) => saida.push({
+          tipo: "prog", chave: p.exe, rotulo: p.amigavel || p.exe,
+          detalhe: p.exe, marcado: estado.marcadosProg.has(p.exe),
+        }));
+      }
+    }
+    return saida;
+  }
+
+  function renderLista() {
+    const lista = $("lista");
+    lista.innerHTML = "";
+    const cab = document.createElement("div");
+    cab.className = "cabeca"; cab.textContent = "Servicos";
+    lista.appendChild(cab);
+    estado.servicos.forEach((s) => {
+      lista.appendChild(linhaEl("svc", s.nome, s.amigavel || s.nome, "",
+        estado.marcadosSvc.has(s.nome), !!s.vencido));
+    });
+    const cab2 = document.createElement("div");
+    cab2.className = "cabeca"; cab2.textContent = "Programas abertos agora";
+    lista.appendChild(cab2);
+    const progs = programasVisiveis();
+    if (!progs.length) {
+      const v = document.createElement("div");
+      v.className = "linha vazio"; v.textContent = "Nenhum programa aberto agora.";
+      lista.appendChild(v);
+    }
+    progs.forEach((p) => {
+      if (p.cabeca) {
+        const h = document.createElement("div");
+        h.className = "cabeca"; h.style.paddingTop = "14px"; h.textContent = p.rotulo;
+        lista.appendChild(h);
+      } else {
+        lista.appendChild(linhaEl("prog", p.chave, p.rotulo, p.detalhe, p.marcado, false));
+      }
+    });
+    const n = estado.programas.length;
+    const marcados = [...estado.marcadosSvc].length + [...estado.marcadosProg].length;
+    $("contador").textContent = n
+      ? n + " programa(s) abertos. " + marcados + " marcado(s) para parar/fechar."
+      : "Nenhum programa aberto encontrado agora.";
+  }
+
+  function linhaEl(tipo, chave, rotulo, detalhe, marcado, vencido) {
+    const el = document.createElement("div");
+    el.className = "linha" + (marcado ? " marcada" : "") + (vencido ? " vencida" : "");
+    el.dataset.tipo = tipo; el.dataset.chave = chave;
+    const chk = document.createElement("span"); chk.className = "chk";
+    const txt = document.createElement("span"); txt.className = "rotulo";
+    const b = document.createElement("b"); b.textContent = rotulo + (vencido ? " (revisao vencida)" : "");
+    txt.appendChild(b);
+    if (detalhe) { const s = document.createElement("span"); s.textContent = detalhe; txt.appendChild(s); }
+    el.appendChild(chk); el.appendChild(txt);
+    el.addEventListener("click", () => alternar(tipo, chave));
+    return el;
+  }
+
+  function alternar(tipo, chave) {
+    if (tipo === "svc") {
+      estado.marcadosSvc.has(chave) ? estado.marcadosSvc.delete(chave) : estado.marcadosSvc.add(chave);
+    } else if (tipo === "prog") {
+      estado.marcadosProg.has(chave) ? estado.marcadosProg.delete(chave) : estado.marcadosProg.add(chave);
+    }
+    renderLista();
+  }
+
+  async function descobrir() {
+    $("contador").textContent = "Buscando programas abertos...";
+    try {
+      const itens = await invocar("descobrir_programas");
+      estado.programas = itens || [];
+      renderLista();
+    } catch (e) {
+      $("contador").textContent = "Nao consegui listar: " + e;
+    }
+  }
+
+  async function entrarOuSair() {
+    if (estado.ocupado) return;
+    estado.ocupado = true;
+    renderCartao(estado.modo === "normal" ? linhasCartao({ resumo: { servicos: estado.servicos.filter((s) => estado.marcadosSvc.has(s.nome)).length, programas: estado.marcadosProg.size } }) : []);
+    try {
+      if (estado.modo === "normal") {
+        await invocar("entrar", { forcar: estado.forcar });
+      } else {
+        await invocar("sair");
+      }
+    } catch (e) {
+      $("aviso").textContent = String(e);
+    } finally {
+      estado.ocupado = false;
+      await atualizarTela();
+    }
+  }
+
+  async function salvar() {
+    try {
+      const r = await invocar("salvar_personalizacao", {
+        servicosMarcados: [...estado.marcadosSvc],
+        programasMarcados: [...estado.marcadosProg],
+      });
+      $("aviso").textContent = r && r.aviso ? r.aviso : "Personalizacao salva.";
+      await atualizarTela();
+    } catch (e) {
+      $("aviso").textContent = "Nao salvou: " + e;
+    }
+  }
+
+  $("btn-principal").addEventListener("click", entrarOuSair);
+  $("btn-salvar").addEventListener("click", salvar);
+  $("pers-toggle").addEventListener("click", () => {
+    estado.persAberto = !estado.persAberto;
+    $("area-pers").classList.toggle("aberta", estado.persAberto);
+    document.body.classList.toggle("pers-aberto", estado.persAberto);
+    $("rodape").style.display = estado.persAberto ? "" : "none";
+    $("pers-toggle-txt").textContent = estado.persAberto ? "Fechar personalizacao" : "Personalizar servicos e programas";
+    $("pers-seta").textContent = estado.persAberto ? "▾" : "▸";
+    if (estado.persAberto) { renderLista(); descobrir(); }
+  });
+  $("busca").addEventListener("input", (e) => { estado.busca = e.target.value; renderLista(); });
+  $("forcar").addEventListener("click", () => {
+    estado.forcar = !estado.forcar;
+    $("forcar").classList.toggle("ligado", estado.forcar);
+    $("forcar").setAttribute("aria-checked", estado.forcar ? "true" : "false");
+  });
+  $("forcar").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("forcar").click(); } });
+
+  atualizarTela();
+</script>
+</body>
+</html>
