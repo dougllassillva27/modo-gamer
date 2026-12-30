@@ -22,6 +22,11 @@ pub const NUNCA_PARAR: &[&str] = &[
     "installservice", "vaultsvc", "hidserv", "shellhwetection",
     "securityhealthservice", "wscsvc", "mdcoresvc", "windefend", "sense",
     "wdnissvc",
+    // cluster de rede/virtualizacao: parar aqui derruba o Default Switch
+    // e pode pendurar o entrar (medido em 30/12/2026)
+    "hns", "vmcompute", "vmms", "vmsp", "wslservice", "lxssmanager",
+    "hvhost", "vmickvpexchange", "vmicguestinterface", "vmicshutdown",
+    "vmictimesync", "vmicvss", "vmicrdv", "vmicvmsession",
 ];
 
 pub const KEEP_LIST_EXES: &[&str] = &[

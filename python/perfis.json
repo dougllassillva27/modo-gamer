@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "nota": "Seed schema 2. Servicos: lista fechada versionada (Grupo A/B/C). Programas: selecao do dono por exe (selecao_programas) descoberta na tela Personalizar - nada nasce marcado; processo do sistema e keep-list do dono nunca entram.",
+  "nota": "Seed schema 2. Servicos: lista fechada versionada (Grupo A/B/C). O cluster WSL/Hyper-V (WSLService, hns, vmcompute, vmms) NAO entra: esta na lista dura de nunca parar do motor desde 30/12/2026 (parar ali derruba o Default Switch e pendura o entrar). Programas: selecao do dono por exe (selecao_programas) descoberta na tela Personalizar - nada nasce marcado; processo do sistema e keep-list do dono nunca entram.",
   "servicos": [
     {"nome": "DiagTrack", "amigavel": "Telemetria do Windows", "consequencia": "A coleta de diagnostico fica adiada durante a sessao.", "grupo": "A", "padrao": true, "revisadoEm": "2026-12", "preCheck": null},
     {"nome": "SysMain", "amigavel": "Superfetch (memoria)", "consequencia": "Pre-carregamento de apps fica pausado; pode dar uma engasgada ao voltar.", "grupo": "A", "padrao": true, "revisadoEm": "2026-12", "preCheck": null},
@@ -9,10 +9,6 @@
     {"nome": "UsoSvc", "amigavel": "Atualizacoes do Windows", "consequencia": "Adia atualizacoes do Windows durante a sessao.", "grupo": "B", "padrao": false, "revisadoEm": "2026-12", "preCheck": null},
     {"nome": "Spooler", "amigavel": "Impressora", "consequencia": "A impressora nao funciona com ele parado.", "grupo": "B", "padrao": false, "revisadoEm": "2026-12", "preCheck": null},
     {"nome": "ClickToRunSvc", "amigavel": "Recurso do Office", "consequencia": "Recurso do Office que pode ser retomado por gatilho.", "grupo": "B", "padrao": false, "revisadoEm": "2026-12", "preCheck": null},
-    {"nome": "WSLService", "amigavel": "Linux do Windows (WSL)", "consequencia": "Linux do Windows parado se nenhum container estiver ativo.", "grupo": "C", "padrao": false, "revisadoEm": "2026-12", "preCheck": "wsl-ocioso"},
-    {"nome": "hns", "amigavel": "Rede de containers", "consequencia": "Rede de containers parada na pilha WSL/Hyper-V.", "grupo": "C", "padrao": false, "revisadoEm": "2026-12", "preCheck": "wsl-ocioso"},
-    {"nome": "vmcompute", "amigavel": "Maquinas virtuais (Hyper-V)", "consequencia": "Computacao de VM parada na pilha WSL/Hyper-V.", "grupo": "C", "padrao": false, "revisadoEm": "2026-12", "preCheck": "wsl-ocioso"},
-    {"nome": "vmms", "amigavel": "Gerenciador de VM (Hyper-V)", "consequencia": "Gerenciador de VM parado na pilha WSL/Hyper-V.", "grupo": "C", "padrao": false, "revisadoEm": "2026-12", "preCheck": "wsl-ocioso"},
     {"nome": "AnyDesk", "amigavel": "Acesso remoto (AnyDesk)", "consequencia": "Acesso remoto por AnyDesk parado.", "grupo": "C", "padrao": false, "revisadoEm": "2026-12", "preCheck": null},
     {"nome": "Windhawk", "amigavel": "Personalizacoes do Windows", "consequencia": "As personalizacoes do Windhawk param.", "grupo": "C", "padrao": false, "revisadoEm": "2026-12", "preCheck": null},
     {"nome": "W3SVC", "amigavel": "Servidor web local (IIS)", "consequencia": "O servidor web local (IIS) para.", "grupo": "C", "padrao": false, "revisadoEm": "2026-12", "preCheck": null},

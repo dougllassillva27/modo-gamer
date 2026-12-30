@@ -33,6 +33,11 @@ NUNCA_PARAR = {
     "installservice", "vaultsvc", "hidserv", "shellhwetection",
     "securityhealthservice", "wscsvc", "mdcoresvc", "windefend", "sense",
     "wdnissvc",
+    # cluster de rede/virtualizacao: parar aqui derruba o Default Switch
+    # e pode pendurar o entrar (medido em 30/12/2026)
+    "hns", "vmcompute", "vmms", "vmsp", "wslservice", "lxssmanager",
+    "hvhost", "vmickvpexchange", "vmicguestinterface", "vmicshutdown",
+    "vmictimesync", "vmicvss", "vmicrdv", "vmicvmsession",
 }
 
 # Keep-list: programas que o perfil nunca pode mandar fechar (lista do dono).

@@ -23,7 +23,7 @@ py -3.11 modo_gamer.py status    :: modo atual e RAM livre
 
 Padrao de fabrica (Grupo A, marcados): telemetria, Superfetch, indexacao de
 arquivos e medicao de uso de dados. Grupo B (updates, impressora, Office) e
-Grupo C (WSL/Hyper-V, AnyDesk, Windhawk, IIS) nascem desmarcados - edicao pela
+Grupo C (AnyDesk, Windhawk, IIS) nasce desmarcado - edicao pela
 tela chega na Fase 2; ate la, ajuste `padrao: true` em
 `%LOCALAPPDATA%\ModoGamer\perfis.json`.
 
