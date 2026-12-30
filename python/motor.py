@@ -1087,9 +1087,17 @@ def capturar_programas(perfil: dict, provider) -> list[dict]:
             itens.append(item)
             continue
         com_janela = [p for p in achados if int(p.get("janela") or 0) != 0]
-        dono = com_janela[0] if com_janela else achados[0]
+        # Dono = raiz do exe (mestre), NAO o primeiro com janela: apps
+        # multi-processo (Chrome etc.) tem a janela num filho; capturar o
+        # filho faz a identidade divergir quando ele sai e o mestre fica.
+        pids = {int(p["pid"]) for p in achados}
+        dono = next(
+            (p for p in achados if int(p.get("ppid") or 0) not in pids),
+            achados[0],
+        )
+        rotulo = _rotulo_programa(com_janela[0]) if com_janela else _rotulo_programa(dono)
         item.update({
-            "amigavel": _rotulo_programa(dono),
+            "amigavel": rotulo,
             "pid": int(dono["pid"]),
             "caminho": str(dono.get("caminho") or ""),
             "sessao": int(dono.get("sessao") or 0),

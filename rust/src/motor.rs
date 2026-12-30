@@ -924,8 +924,22 @@ pub fn capturar_programas(perfil: &Perfil, provider: &dyn ProviderProcessos) -> 
             itens.push(item);
             continue;
         };
-        let dono = achados.iter().find(|p| p.janela != 0).unwrap_or(&achados[0]);
-        item.amigavel = rotulo_programa(dono);
+        // Dono = raiz do exe (mestre), NAO o primeiro com janela: apps
+        // multi-processo (Chrome etc.) tem a janela num filho; capturar o
+        // filho faz a identidade divergir quando ele sai e o mestre fica.
+        let pids: HashSet<u32> = achados.iter().map(|p| p.pid).collect();
+        let raiz = achados.iter()
+            .find(|p| !pids.contains(&p.ppid))
+            .unwrap_or(&achados[0]);
+        let dono = raiz;
+        item.amigavel = {
+            // rotulo pela janela visivel do grupo, se houver
+            let com_janela = achados.iter().find(|p| p.janela != 0);
+            match com_janela {
+                Some(cj) => rotulo_programa(cj),
+                None => rotulo_programa(dono),
+            }
+        };
         item.pid = Some(dono.pid);
         item.caminho = dono.caminho.clone();
         item.sessao = dono.sessao;

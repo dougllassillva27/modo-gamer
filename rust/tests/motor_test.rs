@@ -527,6 +527,25 @@ fn descobrir_exclui_protegidos_e_outra_sessao() {
 }
 
 #[test]
+fn capturar_usa_raiz_quando_filho_tem_janela() {
+    // Cenario Chrome real: mestre sem janela, renderer com a janela.
+    // O dono capturado tem que ser o mestre (100), nao o filho (102).
+    let mut f = FakeProvider::padrao();
+    f.procs.insert(102, ProcFake {
+        info: proc(102, 100, "chrome.exe", r"C:\Chrome\chrome.exe", 66, 1, 1002),
+        vivo: true, responde_wmclose: false, titulo: "Janela do filho".into(),
+        comando: String::new(),
+    });
+    // mestre perde a janela neste cenario
+    f.procs.get_mut(&100).unwrap().info.janela = 0;
+    let itens = capturar_programas(&perfil_prog(), &f);
+    let chrome = itens.iter().find(|i| i.nome == "chrome").unwrap();
+    assert_eq!(chrome.pid, Some(100), "dono tem que ser a raiz: {chrome:?}");
+    assert!(chrome.arvore.contains(&102), "arvore tem que incluir o filho: {:?}", chrome.arvore);
+    assert_eq!(chrome.amigavel, "Janela do filho");
+}
+
+#[test]
 fn capturar_selecao_inclui_bandeja() {
     let prov = FakeProvider::padrao();
     let itens = capturar_programas(&perfil_prog(), &prov);
