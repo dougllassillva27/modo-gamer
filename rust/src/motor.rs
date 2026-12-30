@@ -45,6 +45,13 @@ pub const PROTEGIDOS_EXTRA: &[&str] = &[
     "systemsettings.exe", "sppsvc.exe", "trustedinstaller.exe",
     "vssvc.exe", "mpcmdrun.exe", "nissrv.exe", "securityhealthservice.exe",
     "securityhealthsystray.exe", "msascuil.exe",
+    // cluster WSL/Hyper-V: fora da lista de programas tambem (parar derruba
+    // o Default Switch e pode pendurar o entrar; medido em 30/12/2026)
+    "vmcompute.exe", "vmms.exe", "vmsp.exe", "vmwp.exe", "vmspvss.exe",
+    "wslservice.exe", "wslhost.exe", "wsl.exe", "bash.exe", "lxssmanager.exe",
+    "console.exe", "hvhost.exe", "vmicsvc.exe", "vmictimesync.exe",
+    "vmicguestinterface.exe", "vmickvpexchange.exe", "vmicshutdown.exe",
+    "vmicvss.exe", "vmicrdv.exe", "hnssvc.exe", "hns.exe",
 ];
 
 pub fn protegido_exe(exe_lower: &str) -> bool {
