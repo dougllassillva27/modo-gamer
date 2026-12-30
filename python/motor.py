@@ -59,6 +59,11 @@ PROTEGIDOS_EXES = KEEP_LIST_EXES | {
     "systemsettings.exe", "csrss.exe", "sppsvc.exe", "trustedinstaller.exe",
     "vssvc.exe", "mpcmdrun.exe", "nissrv.exe", "securityhealthservice.exe",
     "securityhealthsystray.exe", "msascuil.exe",
+    # contrapartidas em exe de servicos parados pelo helper: o servico para
+    # primeiro e o processo sai junto; fechar por programa so gera
+    # identidade divergente (medido em 30/12/2026)
+    "anydesk.exe", "filesynchelper.exe", "officeclicktorun.exe",
+    "googlechromecredentialprovider.exe",
     # Credential Guard / processos isolados criticos: terminar qualquer um
     # destes derruba o Windows com BSOD 0xEF (medido em 30/12/2026)
     "lsaiso.exe", "ngciso.exe",
